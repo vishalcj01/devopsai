@@ -14,6 +14,7 @@ import { Loader2, ShieldAlert, ShieldCheck, Thermometer } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import type { AnalyzeDeploymentOutput } from '@/ai/flows/predictive-deployment-analysis';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   serviceName: z.string().min(1, 'Service name is required.'),
