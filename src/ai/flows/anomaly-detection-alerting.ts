@@ -53,8 +53,7 @@ Metric Data:
 - Deviation Percentage: ${input.deviationPercentage}
 - Trend: ${input.trend}
 
-Return ONLY a valid JSON object that conforms to the provided schema.
-`,
+Return ONLY a valid JSON object that conforms to the provided schema.`,
       model: 'googleai/gemini-1.5-flash',
       output: {
         format: 'json',
