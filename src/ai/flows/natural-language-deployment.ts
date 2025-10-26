@@ -33,29 +33,35 @@ export async function naturalLanguageDeployment(
   return naturalLanguageDeploymentFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'naturalLanguageDeploymentPrompt',
-  input: {schema: NaturalLanguageDeploymentInputSchema},
-  output: {schema: NaturalLanguageDeploymentOutputSchema},
-  prompt: `You are a DevOps automation assistant. Your task is to translate natural language deployment commands into structured deployment plans.
-
-  Analyze the following command:
-  {{command}}
-
-  Determine the intent, service name, version, environment, and deployment strategy (if specified).  Provide a risk assessment and a detailed step-by-step deployment plan.
-
-  Ensure that the intent, serviceName, version, environment, riskAssessment and deploymentPlan output fields are populated.
-  If a deployment strategy is not specified, set strategy to "rolling".`,
-});
-
 const naturalLanguageDeploymentFlow = ai.defineFlow(
   {
     name: 'naturalLanguageDeploymentFlow',
     inputSchema: NaturalLanguageDeploymentInputSchema,
     outputSchema: NaturalLanguageDeploymentOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    const { output } = await ai.generate({
+      prompt: `You are a DevOps automation assistant. Your task is to translate natural language deployment commands into structured deployment plans.
+
+  Analyze the following command:
+  ${input.command}
+
+  Determine the intent, service name, version, environment, and deployment strategy (if specified). Provide a risk assessment and a detailed step-by-step deployment plan.
+
+  Ensure that the intent, serviceName, version, environment, riskAssessment and deploymentPlan output fields are populated.
+  If a deployment strategy is not specified, set strategy to "rolling".
+  
+  Return ONLY a valid JSON object that conforms to the provided schema.
+  `,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        format: 'json',
+        schema: NaturalLanguageDeploymentOutputSchema,
+      },
+      config: {
+        temperature: 0.1,
+      },
+    });
+    return output;
   }
 );

@@ -62,18 +62,19 @@ export async function getCostOptimizationRecommendations(
   return costOptimizationRecommendationsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'costOptimizationRecommendationsPrompt',
-  input: {schema: CostOptimizationRecommendationsInputSchema},
-  output: {schema: CostOptimizationRecommendationsOutputSchema},
-  prompt: `You are an expert cloud cost optimization advisor. Given the following information about the monthly cloud cost, provide actionable recommendations to reduce spending.
+const costOptimizationRecommendationsFlow = ai.defineFlow(
+  {
+    name: 'costOptimizationRecommendationsFlow',
+    inputSchema: CostOptimizationRecommendationsInputSchema,
+    outputSchema: CostOptimizationRecommendationsOutputSchema,
+  },
+  async (input) => {
+    const { output } = await ai.generate({
+      prompt: `You are an expert cloud cost optimization advisor acting as a JSON API. Given the following information about the monthly cloud cost, provide actionable recommendations to reduce spending.
 
-Monthly Cloud Cost: {{{monthlyCloudCost}}} USD
-Trend: {{{trend}}}
-Cloud Provider: {{{cloudProvider}}}
-
-Format your response as a JSON object matching this schema:
-\n{{json schema=CostOptimizationRecommendationsOutputSchema}}
+Monthly Cloud Cost: ${input.monthlyCloudCost} USD
+Trend: ${input.trend}
+Cloud Provider: ${input.cloudProvider}
 
 Consider these optimization opportunities:
 1. Underutilized EC2 Instances: Downsize instances with <10% CPU utilization.
@@ -83,17 +84,18 @@ Consider these optimization opportunities:
 5. Right-size Kubernetes pods: Reduce CPU and memory requests for oversized pods.
 
 Provide a list of opportunities with the type, resource, current cost, potential savings, recommendation, and confidence level. Calculate the total potential savings and the savings percentage.
-`,
-});
 
-const costOptimizationRecommendationsFlow = ai.defineFlow(
-  {
-    name: 'costOptimizationRecommendationsFlow',
-    inputSchema: CostOptimizationRecommendationsInputSchema,
-    outputSchema: CostOptimizationRecommendationsOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+Return ONLY a valid JSON object that conforms to the provided schema.
+`,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        format: 'json',
+        schema: CostOptimizationRecommendationsOutputSchema,
+      },
+      config: {
+        temperature: 0.1,
+      },
+    });
+    return output;
   }
 );
