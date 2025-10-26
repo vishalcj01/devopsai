@@ -56,21 +56,6 @@ export async function analyzeDeployment(
   return analyzeDeploymentFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'analyzeDeploymentPrompt',
-  input: {schema: AnalyzeDeploymentInputSchema},
-  output: {schema: AnalyzeDeploymentOutputSchema},
-  prompt: `You are an expert DevOps engineer specializing in predicting deployment risks.
-
-You will analyze the proposed deployment based on the service name, version, and target environment.
-Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services.
-Provide a risk score from 0 to 10, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
-
-Service Name: {{{serviceName}}}
-Version: {{{version}}}
-Environment: {{{environment}}}`,
-});
-
 const analyzeDeploymentFlow = ai.defineFlow(
   {
     name: 'analyzeDeploymentFlow',
@@ -78,7 +63,39 @@ const analyzeDeploymentFlow = ai.defineFlow(
     outputSchema: AnalyzeDeploymentOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await ai.prompt({
+      prompt: `You are an expert DevOps engineer acting as a JSON API. Your task is to predict deployment risks.
+
+  Analyze the proposed deployment based on the service name, version, and target environment.
+  Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services.
+  Provide a risk score from 0 to 10, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
+
+  Service Name: ${input.serviceName}
+  Version: ${input.version}
+  Environment: ${input.environment}
+
+  Return ONLY a valid JSON object matching the output schema. Example:
+  {
+    "riskScore": 6.5,
+    "riskFactors": [
+      {
+        "factor": "Database schema migration required.",
+        "recommendation": "Perform a pre-deployment backup and test the migration script in a staging environment."
+      },
+      {
+        "factor": "High memory consumption in previous versions.",
+        "recommendation": "Monitor memory usage closely after deployment and be prepared to roll back."
+      }
+    ],
+    "optimalDeploymentWindow": "Tuesday, 2 AM - 4 AM UTC",
+    "confidence": 85
+  }`,
+      output: {
+        format: 'json',
+        schema: AnalyzeDeploymentOutputSchema,
+      },
+      model: 'googleai/gemini-1.5-flash',
+    });
     return output!;
   }
 );
