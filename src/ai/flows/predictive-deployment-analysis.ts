@@ -56,29 +56,29 @@ export async function analyzeDeployment(
   return analyzeDeploymentFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'predictiveDeploymentAnalysisPrompt',
-  input: {schema: AnalyzeDeploymentInputSchema},
-  output: {schema: AnalyzeDeploymentOutputSchema},
-  prompt: `You are an expert DevOps engineer. Your task is to predict deployment risks based on the provided data. Analyze the proposed deployment and return a risk assessment.
-
-Service Name: {{{serviceName}}}
-Version: {{{version}}}
-Environment: {{{environment}}}
-
-Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services. Provide a risk score, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
-
-Return a valid JSON object matching the output schema.`,
-});
-
 const analyzeDeploymentFlow = ai.defineFlow(
   {
     name: 'analyzeDeploymentFlow',
     inputSchema: AnalyzeDeploymentInputSchema,
     outputSchema: AnalyzeDeploymentOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    const { output } = await ai.generate({
+      prompt: `You are an expert DevOps engineer. Your task is to predict deployment risks based on the provided data. Analyze the proposed deployment and return a risk assessment.
+
+Service Name: ${input.serviceName}
+Version: ${input.version}
+Environment: ${input.environment}
+
+Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services. Provide a risk score, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
+Return a valid JSON object matching the output schema.
+`,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        format: 'json',
+        schema: AnalyzeDeploymentOutputSchema,
+      },
+    });
+    return output;
   }
 );
