@@ -34,24 +34,6 @@ export async function analyzeDeployment(input: AnalyzeDeploymentInput): Promise<
   return analyzeDeploymentFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'analyzeDeploymentPrompt',
-  input: {schema: AnalyzeDeploymentInputSchema},
-  output: {schema: AnalyzeDeploymentOutputSchema},
-  prompt: `You are an expert DevOps engineer specializing in predicting deployment risks.
-
-You will analyze the proposed deployment based on the service name, version, and target environment.
-Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services.
-Provide a risk score from 0 to 10, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
-
-Service Name: {{{serviceName}}}
-Version: {{{version}}}
-Environment: {{{environment}}}
-
-Output your analysis in JSON format.
-`,
-});
-
 const analyzeDeploymentFlow = ai.defineFlow(
   {
     name: 'analyzeDeploymentFlow',
@@ -59,7 +41,21 @@ const analyzeDeploymentFlow = ai.defineFlow(
     outputSchema: AnalyzeDeploymentOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await ai.generate({
+      prompt: `You are an expert DevOps engineer specializing in predicting deployment risks.
+
+You will analyze the proposed deployment based on the service name, version, and target environment.
+Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services.
+Provide a risk score from 0 to 10, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
+
+Service Name: ${input.serviceName}
+Version: ${input.version}
+Environment: ${input.environment}`,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        schema: AnalyzeDeploymentOutputSchema,
+      },
+    });
     return output!;
   }
 );
