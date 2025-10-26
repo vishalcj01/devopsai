@@ -33,33 +33,37 @@ export async function analyzeAndAlert(input: AnomalyDetectionInput): Promise<Ano
   return analyzeAndAlertFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'anomalyDetectionPrompt',
-  input: {schema: AnomalyDetectionInputSchema},
-  output: {schema: AnomalyDetectionOutputSchema},
-  prompt: `You are an expert SRE (Site Reliability Engineer) responsible for monitoring infrastructure metrics and detecting anomalies.
-
-You will analyze the provided metrics and determine if an anomaly exists. If an anomaly is detected, you will assess its severity, predict the root cause, suggest a remediation, and assess the potential impact if no action is taken.
-
-Service Name: {{{serviceName}}}
-Metric Name: {{{metricName}}}
-Current Value: {{{currentValue}}}
-Baseline Value: {{{baselineValue}}}
-Deviation Percentage: {{{deviationPercentage}}}
-Trend: {{{trend}}}
-
-Based on this information, determine if an anomaly is present, its severity (high, medium, low), the predicted root cause, a suggested remediation, and the potential impact if no action is taken.  Adhere to the schema provided for output formatting.
-`,
-});
-
 const analyzeAndAlertFlow = ai.defineFlow(
   {
     name: 'analyzeAndAlertFlow',
     inputSchema: AnomalyDetectionInputSchema,
     outputSchema: AnomalyDetectionOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    const { output } = await ai.generate({
+      prompt: `You are an expert SRE (Site Reliability Engineer) acting as a JSON API. Your task is to analyze infrastructure metrics for anomalies.
+
+Analyze the provided metrics and determine if an anomaly exists. If an anomaly is detected, you will assess its severity, predict the root cause, suggest a remediation, and assess the potential impact if no action is taken.
+
+Metric Data:
+- Service Name: ${input.serviceName}
+- Metric Name: ${input.metricName}
+- Current Value: ${input.currentValue}
+- Baseline Value: ${input.baselineValue}
+- Deviation Percentage: ${input.deviationPercentage}
+- Trend: ${input.trend}
+
+Return ONLY a valid JSON object that conforms to the provided schema.
+`,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        format: 'json',
+        schema: AnomalyDetectionOutputSchema,
+      },
+      config: {
+        temperature: 0.1,
+      },
+    });
+    return output;
   }
 );
