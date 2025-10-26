@@ -41,18 +41,15 @@ const naturalLanguageDeploymentFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await ai.generate({
-      prompt: `You are a DevOps automation assistant. Your task is to translate natural language deployment commands into structured deployment plans.
+      prompt: `You are a DevOps automation assistant acting as a JSON API. Your task is to translate natural language deployment commands into structured deployment plans.
 
-  Analyze the following command:
-  ${input.command}
+Analyze the following command:
+"${input.command}"
 
-  Determine the intent, service name, version, environment, and deployment strategy (if specified). Provide a risk assessment and a detailed step-by-step deployment plan.
+Determine the intent, service name, version, environment, and deployment strategy. Provide a risk assessment and a detailed step-by-step deployment plan.
+If a deployment strategy is not specified, set it to "rolling".
 
-  Ensure that the intent, serviceName, version, environment, riskAssessment and deploymentPlan output fields are populated.
-  If a deployment strategy is not specified, set strategy to "rolling".
-  
-  Return ONLY a valid JSON object that conforms to the provided schema.
-  `,
+Return ONLY a valid JSON object that conforms to the provided schema.`,
       model: 'googleai/gemini-1.5-flash',
       output: {
         format: 'json',
