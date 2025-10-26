@@ -61,30 +61,33 @@ export async function automatedIncidentRemediation(
   return automatedIncidentRemediationFlow(input);
 }
 
-const prompt = ai.definePrompt({
-    name: 'automatedIncidentRemediationPrompt',
-    input: {schema: AutomatedIncidentRemediationInputSchema},
-    output: {schema: AutomatedIncidentRemediationOutputSchema},
-    prompt: `You are an expert SRE responsible for automated incident remediation. Analyze the following incident and provide a structured response in JSON format.
-
-Incident Details:
-- Description: {{{incidentDescription}}}
-- Service: {{{serviceName}}}
-- Severity: {{{incidentSeverity}}}
-- Metrics: {{{metricsData}}}
-
-Based on this information, perform a root cause analysis, define recommended actions, simulate taking those actions, and provide a postmortem. The incident should be marked as resolved if the remediation is likely to succeed.
-`,
-});
-
 const automatedIncidentRemediationFlow = ai.defineFlow(
   {
     name: 'automatedIncidentRemediationFlow',
     inputSchema: AutomatedIncidentRemediationInputSchema,
     outputSchema: AutomatedIncidentRemediationOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async (input) => {
+    const { output } = await ai.generate({
+      prompt: `You are an expert SRE responsible for automated incident remediation. Analyze the following incident and return ONLY a valid JSON object matching the provided schema.
+
+Incident Details:
+- Description: ${input.incidentDescription}
+- Service: ${input.serviceName}
+- Severity: ${input.incidentSeverity}
+- Metrics: ${input.metricsData}
+
+Based on this information, perform a root cause analysis, define recommended actions, simulate taking those actions, and provide a postmortem. The incident should be marked as resolved if the remediation is likely to succeed.
+`,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        format: 'json',
+        schema: AutomatedIncidentRemediationOutputSchema,
+      },
+      config: {
+        temperature: 0.1
+      }
+    });
+    return output;
   }
 );

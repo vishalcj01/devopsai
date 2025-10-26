@@ -64,20 +64,23 @@ const analyzeDeploymentFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await ai.generate({
-      prompt: `You are an expert DevOps engineer. Your task is to predict deployment risks based on the provided data. Analyze the proposed deployment and return a risk assessment.
+      prompt: `You are an expert DevOps engineer acting as a JSON API. Your task is to predict deployment risks based on the provided data. Analyze the proposed deployment and return ONLY a valid JSON object that conforms to the schema.
 
-Service Name: ${input.serviceName}
-Version: ${input.version}
-Environment: ${input.environment}
+Deployment Data:
+- Service Name: ${input.serviceName}
+- Version: ${input.version}
+- Environment: ${input.environment}
 
 Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services. Provide a risk score, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.
-Return a valid JSON object matching the output schema.
 `,
       model: 'googleai/gemini-1.5-flash',
       output: {
         format: 'json',
         schema: AnalyzeDeploymentOutputSchema,
       },
+      config: {
+        temperature: 0.1
+      }
     });
     return output;
   }
