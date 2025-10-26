@@ -61,7 +61,11 @@ export async function automatedIncidentRemediation(
   return automatedIncidentRemediationFlow(input);
 }
 
-const prompt = `You are an expert Site Reliability Engineer (SRE) responsible for automatically detecting, analyzing, and remediating incidents in a complex distributed system.
+const prompt = ai.definePrompt({
+  name: 'automatedIncidentRemediationPrompt',
+  input: { schema: AutomatedIncidentRemediationInputSchema },
+  output: { schema: AutomatedIncidentRemediationOutputSchema },
+  prompt: `You are an expert Site Reliability Engineer (SRE) responsible for automatically detecting, analyzing, and remediating incidents in a complex distributed system.
 
   An incident has been detected, and your goal is to automatically determine the root cause, recommend remediation actions, and execute those actions to resolve the incident.
 
@@ -80,27 +84,9 @@ const prompt = `You are an expert Site Reliability Engineer (SRE) responsible fo
   5.  Postmortem Summary: A brief summary of the incident, the remediation process, and any lessons learned.
 
   Ensure the output is valid JSON matching the schema. Assume that any actions listed in Actions Taken are automatically executed, including commands to restart pods, scale deployments, etc. If a command fails, it should be reflected in the action's status.
+  `
+});
 
-  Example:
-  {
-    "rootCauseAnalysis": "Memory leak in auth-service pod",
-    "recommendedActions": ["Restart affected pods", "Scale replicas to 6"],
-    "actionsTaken": [
-      {
-        "actionDescription": "Restart auth-service-7f8d9c-* pods",
-        "status": "completed",
-        "details": "Successfully restarted 3 pods"
-      },
-      {
-        "actionDescription": "Scale replicas from 3 to 6 for auth-service deployment",
-        "status": "completed",
-        "details": "Scaled replicas to 6"
-      }
-    ],
-    "incidentResolved": true,
-    "postmortemSummary": "Incident was caused by a memory leak in the auth-service. Pods were automatically restarted and replicas scaled to mitigate the issue."
-  }
-  `;
 
 const automatedIncidentRemediationFlow = ai.defineFlow(
   {
@@ -109,15 +95,7 @@ const automatedIncidentRemediationFlow = ai.defineFlow(
     outputSchema: AutomatedIncidentRemediationOutputSchema,
   },
   async input => {
-    const { output } = await ai.generate({
-      prompt: prompt,
-      model: 'googleai/gemini-1.5-flash',
-      output: {
-        format: 'json',
-        schema: AutomatedIncidentRemediationOutputSchema,
-      },
-      context: [input],
-    });
-    return output;
+    const { output } = await prompt(input);
+    return output!;
   }
 );
