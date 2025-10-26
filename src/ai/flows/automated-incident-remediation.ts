@@ -61,11 +61,7 @@ export async function automatedIncidentRemediation(
   return automatedIncidentRemediationFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'automatedIncidentRemediationPrompt',
-  input: {schema: AutomatedIncidentRemediationInputSchema},
-  output: {schema: AutomatedIncidentRemediationOutputSchema},
-  prompt: `You are an expert Site Reliability Engineer (SRE) responsible for automatically detecting, analyzing, and remediating incidents in a complex distributed system.
+const prompt = `You are an expert Site Reliability Engineer (SRE) responsible for automatically detecting, analyzing, and remediating incidents in a complex distributed system.
 
   An incident has been detected, and your goal is to automatically determine the root cause, recommend remediation actions, and execute those actions to resolve the incident.
 
@@ -75,7 +71,7 @@ const prompt = ai.definePrompt({
   Severity: {{{incidentSeverity}}}
   Metrics Data: {{{metricsData}}}
 
-  Based on this information, provide the following:
+  Based on this information, provide the following as a valid JSON object:
 
   1.  Root Cause Analysis: A detailed analysis of the most likely root cause of the incident.  Consider common SRE failure modes (e.g. memory leaks, database connection issues, etc.)
   2.  Recommended Actions: A list of specific remediation actions to take, based on the root cause analysis.  Be specific, and consider actions that can be automated.
@@ -104,8 +100,7 @@ const prompt = ai.definePrompt({
     "incidentResolved": true,
     "postmortemSummary": "Incident was caused by a memory leak in the auth-service. Pods were automatically restarted and replicas scaled to mitigate the issue."
   }
-  `,
-});
+  `;
 
 const automatedIncidentRemediationFlow = ai.defineFlow(
   {
@@ -114,7 +109,15 @@ const automatedIncidentRemediationFlow = ai.defineFlow(
     outputSchema: AutomatedIncidentRemediationOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const { output } = await ai.generate({
+      prompt: prompt,
+      model: 'googleai/gemini-1.5-flash',
+      output: {
+        format: 'json',
+        schema: AutomatedIncidentRemediationOutputSchema,
+      },
+      context: [input],
+    });
+    return output;
   }
 );
