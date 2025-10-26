@@ -2,7 +2,7 @@
 /**
  * @fileOverview A cost optimization AI agent.
  *
- * - getCostOptimizationRecommendations - A function that handles the cost optimization recommendation process.
+* - getCostOptimizationRecommendations - A function that handles the cost optimization recommendation process.
  * - CostOptimizationRecommendationsInput - The input type for the getCostOptimizationRecommendations function.
  * - CostOptimizationRecommendationsOutput - The return type for the getCostOptimizationRecommendations function.
  */
