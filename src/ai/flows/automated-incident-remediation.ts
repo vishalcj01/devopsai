@@ -61,6 +61,22 @@ export async function automatedIncidentRemediation(
   return automatedIncidentRemediationFlow(input);
 }
 
+const prompt = ai.definePrompt({
+    name: 'automatedIncidentRemediationPrompt',
+    input: {schema: AutomatedIncidentRemediationInputSchema},
+    output: {schema: AutomatedIncidentRemediationOutputSchema},
+    prompt: `You are an expert SRE responsible for automated incident remediation. Analyze the following incident and provide a structured response in JSON format.
+
+Incident Details:
+- Description: {{{incidentDescription}}}
+- Service: {{{serviceName}}}
+- Severity: {{{incidentSeverity}}}
+- Metrics: {{{metricsData}}}
+
+Based on this information, perform a root cause analysis, define recommended actions, simulate taking those actions, and provide a postmortem. The incident should be marked as resolved if the remediation is likely to succeed.
+`,
+});
+
 const automatedIncidentRemediationFlow = ai.defineFlow(
   {
     name: 'automatedIncidentRemediationFlow',
@@ -68,32 +84,7 @@ const automatedIncidentRemediationFlow = ai.defineFlow(
     outputSchema: AutomatedIncidentRemediationOutputSchema,
   },
   async input => {
-    const { output } = await ai.generate({
-        prompt: `You are an expert Site Reliability Engineer (SRE) responsible for automatically detecting, analyzing, and remediating incidents in a complex distributed system.
-
-  An incident has been detected, and your goal is to automatically determine the root cause, recommend remediation actions, and execute those actions to resolve the incident.
-
-  Here are the incident details:
-  Description: ${input.incidentDescription}
-  Service Name: ${input.serviceName}
-  Severity: ${input.incidentSeverity}
-  Metrics Data: ${input.metricsData}
-
-  Based on this information, provide a valid JSON object matching the provided schema.
-  1.  Root Cause Analysis: A detailed analysis of the most likely root cause of the incident.  Consider common SRE failure modes (e.g. memory leaks, database connection issues, etc.)
-  2.  Recommended Actions: A list of specific remediation actions to take, based on the root cause analysis.  Be specific, and consider actions that can be automated.
-  3.  Actions Taken:  Describe each action that was taken as part of the automated remediation process, its status, and any relevant details or logs.
-  4.  Incident Resolved: A boolean value indicating whether the incident was successfully resolved.
-  5.  Postmortem Summary: A brief summary of the incident, the remediation process, and any lessons learned.
-
-  Assume that any actions listed in Actions Taken are automatically executed, including commands to restart pods, scale deployments, etc. If a command fails, it should be reflected in the action's status.
-  `,
-        model: 'googleai/gemini-1.5-flash',
-        output: {
-            format: 'json',
-            schema: AutomatedIncidentRemediationOutputSchema
-        }
-    });
-    return output;
+    const {output} = await prompt(input);
+    return output!;
   }
 );
