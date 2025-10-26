@@ -1,18 +1,12 @@
+'use client';
+
 import { PageHeader } from "@/components/page-header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, BotMessageSquare, CircleDollarSign, HeartPulse, ShieldCheck, Siren } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from 'recharts';
+import { ChartContainer, ChartTooltipContent, ChartTooltip } from "@/components/ui/chart";
 
 const features = [
   {
@@ -68,28 +62,20 @@ export default function DashboardPage() {
             <CardDescription>Manual vs. InfraPilot-Powered Operations</CardDescription>
           </CardHeader>
           <CardContent className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer config={{}} className="w-full h-full">
               <BarChart data={kpiData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false}/>
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`}/>
                 <Tooltip
                   cursor={{ fill: 'hsl(var(--muted))' }}
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--background))',
-                    borderColor: 'hsl(var(--border))',
-                    borderRadius: 'var(--radius)',
-                  }}
-                  labelStyle={{
-                    color: 'hsl(var(--foreground))',
-                    fontWeight: 'bold'
-                  }}
+                  content={<ChartTooltipContent />}
                 />
                 <Legend iconSize={10} wrapperStyle={{fontSize: "12px"}}/>
                 <Bar dataKey="Manual" fill="hsl(var(--secondary-foreground))" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="InfraPilot" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>
