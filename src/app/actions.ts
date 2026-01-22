@@ -35,7 +35,15 @@ export async function runNaturalLanguageDeployment(input: NaturalLanguageDeploym
   }
 }
 
-export async function runPredictiveAnalysis(input: AnalyzeDeploymentInput): Promise<AnalyzeDeploymentOutput> {
+export async function runPredictiveAnalysis(
+  prevState: AnalyzeDeploymentOutput | null,
+  formData: FormData
+): Promise<AnalyzeDeploymentOutput> {
+  const input: AnalyzeDeploymentInput = {
+    serviceName: formData.get('serviceName') as string,
+    version: formData.get('version') as string,
+    environment: formData.get('environment') as string,
+  };
   try {
     return await analyzeDeployment(input);
   } catch (error) {
@@ -44,7 +52,16 @@ export async function runPredictiveAnalysis(input: AnalyzeDeploymentInput): Prom
   }
 }
 
-export async function runIncidentRemediation(input: AutomatedIncidentRemediationInput): Promise<AutomatedIncidentRemediationOutput> {
+export async function runIncidentRemediation(
+  prevState: AutomatedIncidentRemediationOutput | null,
+  formData: FormData
+): Promise<AutomatedIncidentRemediationOutput> {
+  const input: AutomatedIncidentRemediationInput = {
+    incidentDescription: formData.get('incidentDescription') as string,
+    serviceName: formData.get('serviceName') as string,
+    incidentSeverity: formData.get('incidentSeverity') as 'critical' | 'high' | 'medium' | 'low',
+    metricsData: formData.get('metricsData') as string,
+  };
   try {
     return await automatedIncidentRemediation(input);
   } catch (error) {
@@ -53,7 +70,17 @@ export async function runIncidentRemediation(input: AutomatedIncidentRemediation
   }
 }
 
-export async function runCostOptimization(input: CostOptimizationRecommendationsInput): Promise<CostOptimizationRecommendationsOutput> {
+export async function runCostOptimization(
+  prevState: CostOptimizationRecommendationsOutput | null,
+  formData: FormData
+): Promise<CostOptimizationRecommendationsOutput> {
+  const cloudProviderValue = formData.get('cloudProvider');
+  const input: CostOptimizationRecommendationsInput = {
+    monthlyCloudCost: Number(formData.get('monthlyCloudCost')),
+    trend: formData.get('trend') as string,
+    cloudProvider: cloudProviderValue ? String(cloudProviderValue) : undefined,
+  };
+
   try {
     return await getCostOptimizationRecommendations(input);
   } catch (error) {
@@ -62,7 +89,18 @@ export async function runCostOptimization(input: CostOptimizationRecommendations
   }
 }
 
-export async function runAnomalyDetection(input: AnomalyDetectionInput): Promise<AnomalyDetectionOutput> {
+export async function runAnomalyDetection(
+  prevState: AnomalyDetectionOutput | null,
+  formData: FormData
+): Promise<AnomalyDetectionOutput> {
+  const input: AnomalyDetectionInput = {
+    serviceName: formData.get('serviceName') as string,
+    metricName: formData.get('metricName') as string,
+    currentValue: Number(formData.get('currentValue')),
+    baselineValue: Number(formData.get('baselineValue')),
+    deviationPercentage: Number(formData.get('deviationPercentage')),
+    trend: formData.get('trend') as string,
+  };
   try {
     return await analyzeAndAlert(input);
   } catch (error) {
