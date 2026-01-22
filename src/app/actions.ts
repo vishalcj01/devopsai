@@ -30,8 +30,8 @@ export async function runNaturalLanguageDeployment(input: NaturalLanguageDeploym
   try {
     return await naturalLanguageDeployment(input);
   } catch (error) {
-    console.error(error);
-    throw new Error('Failed to process natural language command.');
+    console.error("[Natural Language Command Error]", error);
+    throw error;
   }
 }
 
@@ -39,8 +39,8 @@ export async function runPredictiveAnalysis(input: AnalyzeDeploymentInput): Prom
   try {
     return await analyzeDeployment(input);
   } catch (error) {
-    console.error(error);
-    throw new Error('Failed to run predictive analysis.');
+    console.error("[Predictive Analysis Error]", error);
+    throw error;
   }
 }
 
@@ -48,8 +48,8 @@ export async function runIncidentRemediation(input: AutomatedIncidentRemediation
   try {
     return await automatedIncidentRemediation(input);
   } catch (error) {
-    console.error(error);
-    throw new Error('Failed to run incident remediation.');
+    console.error("[Incident Remediation Error]", error);
+    throw error;
   }
 }
 
@@ -57,8 +57,8 @@ export async function runCostOptimization(input: CostOptimizationRecommendations
   try {
     return await getCostOptimizationRecommendations(input);
   } catch (error) {
-    console.error(error);
-    throw new Error('Failed to get cost optimization recommendations.');
+    console.error("[Cost Optimization Error]", error);
+    throw error;
   }
 }
 
@@ -66,7 +66,7 @@ export async function runAnomalyDetection(input: AnomalyDetectionInput): Promise
   try {
     return await analyzeAndAlert(input);
   } catch (error) {
-    console.error(error);
-    throw new Error('Failed to run anomaly detection.');
+    console.error("[Anomaly Detection Error]", error);
+    throw error;
   }
 }
