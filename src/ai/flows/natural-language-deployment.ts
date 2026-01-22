@@ -48,7 +48,7 @@ Command: "${input.command}"
 Determine the intent, service name, version, environment, and deployment strategy. Provide a risk assessment and a detailed step-by-step deployment plan. If a deployment strategy is not specified, default to "rolling".
 
 Return ONLY a valid JSON object that conforms to the provided schema.`,
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       output: {
         format: 'json',
         schema: NaturalLanguageDeploymentOutputSchema,

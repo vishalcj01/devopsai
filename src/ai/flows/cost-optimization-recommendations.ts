@@ -86,7 +86,7 @@ Consider these optimization opportunities:
 Provide a list of opportunities with the type, resource, current cost, potential savings, recommendation, and confidence level. Calculate the total potential savings and the savings percentage.
 
 Return ONLY a valid JSON object that conforms to the provided schema.`,
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       output: {
         format: 'json',
         schema: CostOptimizationRecommendationsOutputSchema,

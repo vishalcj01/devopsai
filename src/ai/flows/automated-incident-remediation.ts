@@ -78,7 +78,7 @@ Incident Details:
 - Metrics: ${input.metricsData}
 
 Based on this information, perform a root cause analysis, define recommended actions, simulate taking those actions, and provide a postmortem. The incident should be marked as resolved if the remediation is likely to succeed.`,
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       output: {
         format: 'json',
         schema: AutomatedIncidentRemediationOutputSchema,

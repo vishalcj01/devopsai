@@ -72,7 +72,7 @@ Deployment Data:
 - Environment: ${input.environment}
 
 Consider potential risk factors such as database migration issues, resource contention, and dependencies on other services. Provide a risk score, a list of risk factors with recommendations, an optimal deployment window, and a confidence score.`,
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       output: {
         format: 'json',
         schema: AnalyzeDeploymentOutputSchema,

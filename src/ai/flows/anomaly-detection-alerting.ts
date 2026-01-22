@@ -54,7 +54,7 @@ Metric Data:
 - Trend: ${input.trend}
 
 Return ONLY a valid JSON object that conforms to the provided schema.`,
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       output: {
         format: 'json',
         schema: AnomalyDetectionOutputSchema,
